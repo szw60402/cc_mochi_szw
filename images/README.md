@@ -1,4 +1,7 @@
-演示图片待补充：
-- device.jpg      → 实物照片（正面）
-- demo.gif        → 表情切换动画
-- controller.png  → WiFi 网页控制器截图
+演示图片：
+
+| 文件 | 内容 | 状态 |
+|---|---|---|
+| `device.jpg` | 实物照片（正面） | 已提供 |
+| `demo.gif` | 表情切换动画 | 待补充 |
+| `controller.png` | WiFi 网页控制器截图 | 待补充 |
