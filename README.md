@@ -6,9 +6,9 @@
 
 ## 项目概述
 
-**cc_mochi_szw** 是一个基于 ESP32-C3 微控制器的桌面伴侣设备。它在一块 1.54" 240×240 TFT 屏幕上通过纯代码绘制 26 种动态表情动画，并实现了 **WiFi AP · BLE · USB Serial** 三条控制链路的并行接入——这使得 Claude Code 能在写代码/编译/报错时，实时驱动硬件切换对应表情。
+**cc_mochi_szw** 是一个基于 ESP32-C3 的桌面小摆件。1.54" 240×240 TFT 屏幕上用纯代码画 26 种表情动画，支持 WiFi AP、BLE 和 USB 串口三种控制方式。Claude Code 在写代码、编译、报错时会通过串口发字符，设备实时切换到对应表情。
 
-> 硬件平台基于开源项目 [yousifamanuel/clawd-mochi](https://github.com/yousifamanuel/clawd-mochi)，新增了大量固件、表情动画、PC 联动链路。
+> 硬件平台来自开源项目 [yousifamanuel/clawd-mochi](https://github.com/yousifamanuel/clawd-mochi)，固件、表情动画和 PC 联动是自己加的。
 
 ---
 
@@ -56,7 +56,7 @@
 
 **ESP32-C3 端**
 
-三条控制链路并行接入，统一由 `executeCmd()` 单字符指令调度：
+三种控制方式最后都进 `executeCmd()`，收到一个字符就切换表情：
 - **WiFi AP** — HTTP Server，内置 Web 控制器页面，手机浏览器直连
 - **BLE** — NimBLE GATT Service `FFE0`，Characteristic `FFE1` 接收写入
 - **USB Serial** — 115200bps，与 PC 端 `state_broadcaster.py` 通信
@@ -73,7 +73,7 @@
 
 ## Claude Code 联动规则
 
-这是本项目最核心的创新——让 AI 编程助手的工作状态在物理硬件上可视：
+Claude Code 的工作状态会写进 `state.txt`，PC 端监听文件变化，通过串口发一个字符，ESP32 切换到对应表情。
 
 | 触发条件 | 发送字符 | 表情 | 视觉效果 |
 |----------|:--:|------|------|
@@ -176,11 +176,11 @@ cc_mochi_szw/
 
 ---
 
-## 踩坑记录
+## 调试记录
 
 ### ESP32-C3 Super Mini 黑色版 WiFi 信号弱
 
-市面 ESP32-C3 Super Mini 有**蓝色 PCB** 和**黑色 PCB** 两种，蓝色版 WiFi 正常，黑色版存在严重信号问题——板载陶瓷天线与晶振布局过于紧密，2.4GHz 射频受到强烈近场干扰，导致 AP 热点无法被手机扫描到。
+ESP32-C3 Super Mini 有蓝色和黑色两种板。蓝色版 WiFi 正常；黑色版的陶瓷天线离晶振太近，2.4GHz 受干扰，手机扫不到热点。
 
 **修复方法**：
 
@@ -193,9 +193,9 @@ cc_mochi_szw/
 
 ### Windows USB Serial 串口通信
 
-Windows 下 ESP32 的 USB Serial 存在三重障碍：系统独占锁定 COM 口、DTR 信号触发芯片硬复位、WSL 内设备权限不足。
+Windows 下 ESP32 的 USB Serial 有三个问题：COM 口被系统独占、打开串口时 DTR 跳变会让芯片复位、WSL 里没有设备权限。
 
-通过 **WSL2 + usbipd** 方案将 USB 设备从 Windows 驱动栈剥离并转发给 Linux 内核驱动接管，同时配合 `pyserial` 的 `dtr=False` 参数避免复位。详见 [`docs/serial-control.md`](docs/serial-control.md)。
+通过 **WSL2 + usbipd** 把 USB 设备从 Windows 驱动栈剥离，交给 Linux 内核驱动接管，同时用 `pyserial` 的 `dtr=False` 避免复位。详见 [`docs/serial-control.md`](docs/serial-control.md)。
 
 ---
 
